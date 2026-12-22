@@ -1,0 +1,1183 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Linden Aftercare Assistant · Study prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@1,8..60,400;1,8..60,500&display=swap" rel="stylesheet">
+<style>
+:root{
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+  --bg:#EEF5F2; --surface:#FFFFFF; --surface-2:#F6FAF8; --ink:#1D3537; --ink-soft:#4E6667;
+  --line:#D3E3DC; --primary:#2E7A6B; --primary-ink:#FFFFFF; --primary-soft:#DCEFE8; --primary-deep:#215C51;
+  --apricot:#FBE7D8; --apricot-ink:#7A4126; --rose:#B4465A; --rose-ink:#FFFFFF;
+  --bot:#E4F1EB; --user:#2E7A6B; --user-ink:#FFFFFF; --coord:#FBE7D8; --coord-ink:#5E3420;
+  --research:#EEF0F5; --research-line:#C8CEDB; --research-ink:#33405A;
+  --coat:#FFFFFF; --coat-line:#C9DAD3;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0F1D1C; --surface:#162826; --surface-2:#1A2E2C; --ink:#E3EFEB; --ink-soft:#A3BDB6;
+    --line:#2A403D; --primary:#6CC3AE; --primary-ink:#0B1A18; --primary-soft:#1F3B36; --primary-deep:#9BDCCB;
+    --apricot:#3A2A22; --apricot-ink:#F3C9AE; --rose:#E27A8C; --rose-ink:#1E0C10;
+    --bot:#1F3532; --user:#6CC3AE; --user-ink:#0B1A18; --coord:#3A2A22; --coord-ink:#F3D3BF;
+    --research:#1A2130; --research-line:#323C50; --research-ink:#C9D2E4;
+    --coat:#E9F1EE; --coat-line:#9FB8AF;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0F1D1C; --surface:#162826; --surface-2:#1A2E2C; --ink:#E3EFEB; --ink-soft:#A3BDB6;
+  --line:#2A403D; --primary:#6CC3AE; --primary-ink:#0B1A18; --primary-soft:#1F3B36; --primary-deep:#9BDCCB;
+  --apricot:#3A2A22; --apricot-ink:#F3C9AE; --rose:#E27A8C; --rose-ink:#1E0C10;
+  --bot:#1F3532; --user:#6CC3AE; --user-ink:#0B1A18; --coord:#3A2A22; --coord-ink:#F3D3BF;
+  --research:#1A2130; --research-line:#323C50; --research-ink:#C9D2E4;
+  --coat:#E9F1EE; --coat-line:#9FB8AF;
+  color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font:17px/1.6 "Figtree",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+.site{min-height:100%}
+header.brand{display:flex;align-items:center;justify-content:space-between;gap:12px;
+  max-width:760px;margin:0 auto;padding:18px 20px 6px}
+.logo{display:flex;align-items:center;gap:10px;color:var(--primary-deep);font-weight:700;font-size:1.08rem;letter-spacing:.01em}
+.logo .mark{width:38px;height:38px;border-radius:50%;background:var(--primary-soft);display:grid;place-items:center;color:var(--primary)}
+.logo small{display:block;font-weight:500;color:var(--ink-soft);font-size:.78rem;letter-spacing:0}
+.pill{font-size:.78rem;font-weight:600;padding:4px 10px;border-radius:999px;background:var(--surface);border:1px solid var(--line);color:var(--ink-soft)}
+.pill.research{background:var(--research);border-color:var(--research-line);color:var(--research-ink)}
+main{max-width:760px;margin:0 auto;padding:6px 20px 48px}
+.screen[hidden]{display:none}
+h1{font-size:clamp(1.6rem,4.2vw,2.15rem);line-height:1.2;margin:10px 0 10px;font-weight:700;letter-spacing:-.01em}
+h2{font-size:1.2rem;line-height:1.3;margin:0 0 8px}
+h3{font-size:1rem;margin:0 0 6px}
+p{margin:0 0 12px;max-width:62ch}
+.lede{font-size:1.08rem;color:var(--ink-soft)}
+.sub{color:var(--ink-soft);font-size:.92rem}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:20px;margin:16px 0}
+.research-shell{background:var(--research);border:1px solid var(--research-line);border-radius:18px;padding:20px;margin:16px 0;color:var(--research-ink)}
+.research-shell .card{border-color:var(--research-line)}
+.research-shell h1,.research-shell h2{color:var(--research-ink)}
+
+/* Hero */
+.hero{display:grid;grid-template-columns:1.05fr .95fr;gap:20px;align-items:center;margin-top:8px}
+.hero svg{width:100%;height:auto;max-width:400px;justify-self:center}
+@media (max-width:640px){.hero{grid-template-columns:1fr}.hero svg{max-width:320px;order:-1}}
+.expect{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:18px 0}
+.expect div{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px}
+.expect strong{display:block;color:var(--primary-deep);margin-bottom:2px}
+.expect span{font-size:.92rem;color:var(--ink-soft)}
+@media (max-width:640px){.expect{grid-template-columns:1fr}}
+
+/* Quote */
+.quote{position:relative;background:var(--apricot);color:var(--apricot-ink);border-radius:18px;padding:20px 22px 18px 58px;margin:18px 0}
+.quote::before{content:"“";position:absolute;left:18px;top:4px;font:500 3.4rem/1 "Source Serif 4",Georgia,serif;opacity:.55}
+.quote blockquote{margin:0;font:italic 400 1.18rem/1.5 "Source Serif 4",Georgia,serif}
+.quote figcaption{margin-top:8px;font-size:.86rem;font-weight:600}
+
+/* Forms */
+label{display:block;font-weight:600;font-size:.95rem;margin:14px 0 6px}
+.hint{font-weight:400;color:var(--ink-soft);font-size:.86rem}
+select,input[type=text],input[type=number],textarea{width:100%;font:inherit;color:var(--ink);background:var(--surface);
+  border:1px solid var(--line);border-radius:12px;padding:11px 12px}
+.research-shell select,.research-shell input,.research-shell textarea{border-color:var(--research-line)}
+textarea{min-height:90px;resize:vertical}
+button{font:inherit;font-weight:600;cursor:pointer;border-radius:999px;border:1px solid var(--primary);
+  padding:11px 20px;background:var(--primary);color:var(--primary-ink);min-height:46px}
+button:hover{filter:brightness(1.05)}
+button.ghost{background:transparent;color:var(--primary)}
+button.rose{background:var(--rose);border-color:var(--rose);color:var(--rose-ink)}
+button.small{min-height:38px;padding:7px 14px;font-size:.92rem}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--primary);outline-offset:2px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.err{color:var(--rose);font-size:.92rem;margin-top:10px;font-weight:600}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
+@media (max-width:560px){.grid2{grid-template-columns:1fr}}
+.seqbox{margin-top:14px;padding:12px 14px;border-radius:12px;background:var(--surface);border:1px dashed var(--research-line);font-size:.93rem}
+
+/* Role card */
+.role{display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:start}
+.avatar{width:64px;height:64px;border-radius:50%;background:var(--primary-soft);display:grid;place-items:center}
+.role dl{margin:10px 0 0;display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:.96rem}
+.role dt{font-weight:600;color:var(--ink-soft)}
+.role dd{margin:0}
+.unsure{margin-top:14px;background:var(--apricot);color:var(--apricot-ink);border-radius:14px;padding:12px 14px;font-size:.95rem}
+.unsure ul{margin:6px 0 0;padding-left:20px}
+
+/* Chat */
+.chatcard{background:var(--surface);border:1px solid var(--line);border-radius:22px;overflow:hidden;margin-top:12px}
+.chathead{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;border-bottom:1px solid var(--line);background:var(--surface-2)}
+.who{display:flex;align-items:center;gap:10px}
+.who .mark{width:40px;height:40px;border-radius:50%;background:var(--primary-soft);color:var(--primary);display:grid;place-items:center}
+.who b{display:block;line-height:1.2}
+.who span{font-size:.82rem;color:var(--ink-soft)}
+#chat{display:flex;flex-direction:column;gap:10px;min-height:300px;max-height:56vh;overflow-y:auto;padding:16px}
+.msg{max-width:84%;padding:11px 14px;border-radius:18px;white-space:pre-wrap;overflow-wrap:anywhere}
+.msg.bot{background:var(--bot);align-self:flex-start;border-bottom-left-radius:6px}
+.msg.user{background:var(--user);color:var(--user-ink);align-self:flex-end;border-bottom-right-radius:6px}
+.msg.coord{background:var(--coord);color:var(--coord-ink);align-self:flex-start;border-bottom-left-radius:6px}
+.msg.coord::before{content:"Care coordinator";display:block;font-size:.76rem;font-weight:700;margin-bottom:2px;opacity:.8}
+.msg.sys{align-self:center;color:var(--ink-soft);font-size:.86rem;background:none;padding:2px 8px;text-align:center}
+.divider{align-self:stretch;display:flex;align-items:center;gap:10px;color:var(--ink-soft);font-size:.84rem;font-weight:600;margin:6px 0}
+.divider::before,.divider::after{content:"";flex:1;height:1px;background:var(--line)}
+.typing{align-self:flex-start;background:var(--bot);border-radius:18px;padding:12px 14px;display:flex;gap:5px}
+.typing i{width:7px;height:7px;border-radius:50%;background:var(--ink-soft);opacity:.5;animation:blink 1.2s infinite}
+.typing i:nth-child(2){animation-delay:.2s}.typing i:nth-child(3){animation-delay:.4s}
+@keyframes blink{0%,80%,100%{opacity:.25}40%{opacity:.8}}
+@media (prefers-reduced-motion:reduce){.typing i{animation:none}}
+.needprompt{align-self:center;background:var(--surface-2);border:1px solid var(--line);border-radius:16px;padding:12px 14px;text-align:center;font-size:.95rem}
+.needprompt .row{justify-content:center;margin-top:8px}
+.composer{border-top:1px solid var(--line);padding:12px 14px;background:var(--surface-2)}
+.inputrow{display:flex;gap:8px}
+.inputrow input{flex:1;border-radius:999px;padding-left:16px}
+
+/* Staff view */
+.staff{background:var(--research);border:1px solid var(--research-line);color:var(--research-ink);border-radius:18px;padding:18px;margin-top:16px}
+.staff dl{margin:8px 0 0}
+.staff dt{font-weight:600;margin-top:8px;font-size:.92rem}
+.staff dd{margin:0;font-size:.95rem;opacity:.85}
+.tlx{display:grid;gap:10px;margin-top:10px}
+.tlx label{margin:0;font-size:.9rem;display:flex;justify-content:space-between;gap:8px}
+.tlx input[type=range]{width:100%;accent-color:var(--primary)}
+
+/* Likert */
+.item{margin:18px 0}
+.item p{margin-bottom:8px;font-weight:600}
+.likert{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;max-width:520px}
+.likert label{margin:0;display:grid;place-items:center;min-height:44px;border:1px solid var(--line);border-radius:12px;cursor:pointer;font-weight:600;background:var(--surface)}
+.likert input{position:absolute;opacity:0;width:1px;height:1px}
+.likert input:checked + span{color:var(--primary-ink)}
+.likert label:has(input:checked){background:var(--primary);border-color:var(--primary);color:var(--primary-ink)}
+.likert label:has(input:focus-visible){outline:3px solid var(--primary);outline-offset:2px}
+.ends{display:flex;justify-content:space-between;max-width:520px;font-size:.8rem;color:var(--ink-soft);margin-top:4px}
+.choices{display:grid;gap:8px}
+.choices label{margin:0;font-weight:500;display:flex;gap:10px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:12px;cursor:pointer;background:var(--surface)}
+.choices label:has(input:checked){border-color:var(--primary);background:var(--primary-soft)}
+.section-title{margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}
+.section-title:first-child{border-top:0;padding-top:0;margin-top:0}
+
+/* ATI */
+details.atiwording{margin-top:16px;background:var(--surface);border:1px solid var(--research-line);border-radius:12px;padding:12px 14px}
+details.atiwording summary{cursor:pointer;font-weight:600}
+.ati6{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.ati6 label{margin:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:66px;padding:6px 4px;border:1px solid var(--line);border-radius:12px;cursor:pointer;background:var(--surface);text-align:center;font-weight:600}
+.ati6 label small{font-weight:500;font-size:.74rem;line-height:1.2;color:var(--ink-soft)}
+.ati6 input{position:absolute;opacity:0;width:1px;height:1px}
+.ati6 label:has(input:checked){background:var(--primary);border-color:var(--primary);color:var(--primary-ink)}
+.ati6 label:has(input:checked) small{color:var(--primary-ink)}
+.ati6 label:has(input:focus-visible){outline:3px solid var(--primary);outline-offset:2px}
+@media (max-width:560px){.ati6{grid-template-columns:repeat(3,1fr)}}
+
+/* Research tables */
+.tablewrap{overflow-x:auto;margin-top:10px}
+table{border-collapse:collapse;font-size:.86rem;min-width:520px;width:100%}
+th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--research-line);vertical-align:top}
+th{font-weight:600}
+.mono{font:.8rem/1.45 ui-monospace,Menlo,Consolas,monospace}
+#csvOut,#jsonOut,#allOut{min-height:160px}
+.ill-blob{fill:var(--primary-soft)}
+.ill-coat{fill:var(--coat);stroke:var(--coat-line);stroke-width:1.5}
+.ill-leaf{fill:var(--primary)}
+</style>
+</head>
+<body>
+<div class="site">
+<header class="brand">
+  <div class="logo">
+    <span class="mark" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M12 12l-6.3 6.3M12 12l6.3 6.3"/></svg></span>
+    <span>Linden Aftercare<small>Support for the road home</small></span>
+  </div>
+  <span class="pill" id="modePill">Study prototype</span>
+</header>
+<main>
+
+<!-- 1. RESEARCHER SETUP -->
+<section id="s-setup" class="screen">
+  <div class="research-shell">
+    <h1>Session setup</h1>
+    <p>Enter the participant ID and the rest fills in from the counterbalancing plan. Check it, then hand the screen to the participant.</p>
+    <div class="grid2">
+      <div>
+        <label for="pid">Participant ID</label>
+        <input type="text" id="pid" placeholder="P01" autocomplete="off">
+      </div>
+      <div>
+        <label for="ati">ATI score from a paper form <span class="hint">(optional; leave blank to give it on screen)</span></label>
+        <input type="number" id="ati" min="1" max="6" step="0.01" placeholder="e.g. 3.89">
+      </div>
+      <div>
+        <label for="disclosure">Disclosure (RQ1)</label>
+        <select id="disclosure">
+          <option value="explicit">Explicit: says it’s automated, what it can and can’t do</option>
+          <option value="minimal">Minimal: greeting only</option>
+        </select>
+      </div>
+      <div>
+        <label for="sequence">Sequence (RQ2 counterbalancing)</label>
+        <select id="sequence">
+          <option value="1">1 · Psych unit + manual, then residential + automatic</option>
+          <option value="2">2 · Psych unit + automatic, then residential + manual</option>
+          <option value="3">3 · Residential + manual, then psych unit + automatic</option>
+          <option value="4">4 · Residential + automatic, then psych unit + manual</option>
+        </select>
+      </div>
+    </div>
+    <div class="seqbox" id="seqSummary" aria-live="polite"></div>
+    <details class="atiwording" id="atiWording">
+      <summary>ATI questionnaire wording <span class="hint" id="atiStatus"></span></summary>
+      <p class="sub" style="margin-top:8px">Paste the instructions and the 9 items exactly as published at ati-scale.org (Franke, Attig &amp; Wessel, 2019). They’re saved in this browser, so you only need to do this once per device.</p>
+      <label for="atiIntro">Instructions shown to participants</label>
+      <textarea id="atiIntro" placeholder="Paste the official instruction text"></textarea>
+      <div id="atiItemInputs"></div>
+      <div class="row" style="margin-top:12px"><button id="btnSaveAti" class="small">Save wording</button><span class="sub" id="atiSaved" aria-live="polite"></span></div>
+    </details>
+    <div class="row" style="margin-top:18px">
+      <button id="btnBegin">Continue to participant welcome</button>
+      <button id="btnOpenData" class="ghost">Saved sessions</button>
+    </div>
+    <div id="setupErr" class="err" hidden></div>
+    <p class="sub" style="margin-top:14px">Wording is warm in every session. The page looks the same in every condition; only the disclosure text and the handoff type change.</p>
+  </div>
+</section>
+
+<!-- 1b. ATI QUESTIONNAIRE -->
+<section id="s-ati" class="screen" hidden>
+  <h1>Before we begin</h1>
+  <p class="lede" id="atiIntroOut"></p>
+  <div class="card" id="atiBody"></div>
+  <button id="btnAtiDone">Continue</button>
+  <div id="atiErr" class="err" hidden>Please answer every statement before continuing.</div>
+</section>
+
+<!-- 2. WELCOME -->
+<section id="s-welcome" class="screen" hidden>
+  <div class="hero">
+    <div>
+      <h1>Welcome. Let’s get you ready for the road home.</h1>
+      <p class="lede">In this study you’ll play a character who is leaving a care facility, and talk through their discharge with an aftercare assistant. There are two short conversations, each followed by a few questions.</p>
+    </div>
+    <svg viewBox="0 0 400 270" role="img" aria-label="Three smiling members of a care team">
+      <circle class="ill-blob" cx="200" cy="160" r="112"/>
+      <circle class="ill-blob" cx="332" cy="62" r="16" opacity=".7"/>
+      <circle class="ill-blob" cx="64" cy="84" r="10" opacity=".7"/>
+      <g transform="translate(330 62)" fill="none" stroke="var(--primary)" stroke-width="2.2" stroke-linecap="round">
+        <circle r="9"/><path d="M0 -9V9M0 0l-6.3 6.3M0 0l6.3 6.3"/>
+      </g>
+      <path class="ill-leaf" d="M58 200c0-26 18-40 40-44-2 24-16 40-40 44z" opacity=".55"/>
+      <path class="ill-leaf" d="M342 206c0-24-16-37-36-41 2 22 15 37 36 41z" opacity=".55"/>
+      <!-- Left: nurse in scrubs -->
+      <g>
+        <path d="M62 270c0-48 18-74 52-74s52 26 52 74z" fill="#4FA58F"/>
+        <path d="M100 198l14 20 14-20z" fill="#3B8473"/>
+        <rect x="105" y="176" width="18" height="24" rx="6" fill="#F1C7A5"/>
+        <circle cx="114" cy="155" r="27" fill="#F1C7A5"/>
+        <circle cx="114" cy="122" r="11" fill="#7A4A2A"/>
+        <path d="M87 154c-1-24 13-34 27-34s29 10 27 34c-6-12-16-17-27-17s-21 5-27 17z" fill="#7A4A2A"/>
+        <path d="M102 156q4-4 8 0M118 156q4-4 8 0" stroke="#3A2618" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+        <path d="M105 166q9 8 18 0" stroke="#3A2618" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+        <circle cx="98" cy="165" r="4" fill="#E8907F" opacity=".45"/><circle cx="130" cy="165" r="4" fill="#E8907F" opacity=".45"/>
+      </g>
+      <!-- Right: counselor with clipboard -->
+      <g>
+        <path d="M234 270c0-48 18-74 52-74s52 26 52 74z" fill="#9C8FD0"/>
+        <rect x="277" y="176" width="18" height="24" rx="6" fill="#8A5A3C"/>
+        <circle cx="286" cy="155" r="27" fill="#8A5A3C"/>
+        <g fill="#1E1714"><circle cx="266" cy="138" r="11"/><circle cx="279" cy="129" r="12"/><circle cx="294" cy="129" r="12"/><circle cx="306" cy="139" r="11"/><circle cx="262" cy="151" r="8"/><circle cx="310" cy="151" r="8"/></g>
+        <path d="M274 156q4-4 8 0M290 156q4-4 8 0" stroke="#1E1714" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+        <path d="M277 166q9 8 18 0" stroke="#1E1714" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+        <circle cx="270" cy="165" r="4" fill="#D9776A" opacity=".5"/><circle cx="302" cy="165" r="4" fill="#D9776A" opacity=".5"/>
+        <rect x="292" y="214" width="30" height="40" rx="4" fill="#FFFFFF" stroke="#7D70B8" stroke-width="2"/>
+        <rect x="300" y="210" width="14" height="7" rx="2" fill="#7D70B8"/>
+        <path d="M298 228h18M298 236h18M298 244h12" stroke="#B8AEE0" stroke-width="2" stroke-linecap="round"/>
+      </g>
+      <!-- Center: doctor in white coat -->
+      <g>
+        <path class="ill-coat" d="M142 270c0-56 20-84 58-84s58 28 58 84z"/>
+        <path d="M186 188l14 26 14-26z" fill="#8FC7B8"/>
+        <path d="M186 188l-10 30M214 188l10 30" stroke="var(--coat-line)" stroke-width="1.5"/>
+        <rect x="190" y="164" width="20" height="26" rx="7" fill="#C98B62"/>
+        <circle cx="200" cy="141" r="31" fill="#C98B62"/>
+        <path d="M169 140c-2-28 14-40 31-40s33 12 31 40c-6-14-18-21-31-21s-25 7-31 21z" fill="#2B211C"/>
+        <path d="M186 143q4.5-4.5 9 0M205 143q4.5-4.5 9 0" stroke="#2B211C" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+        <path d="M189 155q11 10 22 0" stroke="#2B211C" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+        <circle cx="181" cy="153" r="4.5" fill="#E08A76" opacity=".45"/><circle cx="219" cy="153" r="4.5" fill="#E08A76" opacity=".45"/>
+        <path d="M184 192c-8 26-2 42 16 42s24-16 16-42" stroke="#5B6E73" stroke-width="3" fill="none" stroke-linecap="round"/>
+        <circle cx="200" cy="237" r="6" fill="#5B6E73"/>
+        <rect x="222" y="222" width="18" height="12" rx="2" fill="#8FC7B8"/>
+      </g>
+    </svg>
+  </div>
+  <div class="expect">
+    <div><strong>It’s a role-play</strong><span>Use your character’s made-up details. Nothing about your own health is asked.</span></div>
+    <div><strong>Take your time</strong><span>Answer in your own words. You can skip any question.</span></div>
+    <div><strong>Stop whenever you like</strong><span>You can end the session at any point, no reason needed.</span></div>
+  </div>
+  <figure class="quote">
+    <blockquote>The secret of the care of the patient is in caring for the patient.</blockquote>
+    <figcaption>Francis W. Peabody, 1927</figcaption>
+  </figure>
+  <button id="btnToBrief">Meet your first character</button>
+</section>
+
+<!-- 3. ROLE CARD -->
+<section id="s-brief" class="screen" hidden>
+  <p class="sub" id="briefStep">Conversation 1 of 2</p>
+  <h1 id="briefTitle">Your character</h1>
+  <div class="card">
+    <div class="role">
+      <div class="avatar" aria-hidden="true">
+        <svg width="40" height="40" viewBox="0 0 40 40"><circle cx="20" cy="15" r="8" fill="var(--primary)"/><path d="M5 38c0-9 7-14 15-14s15 5 15 14z" fill="var(--primary)"/></svg>
+      </div>
+      <div>
+        <p id="briefStory" style="margin:0"></p>
+        <dl id="briefFacts"></dl>
+      </div>
+    </div>
+    <div class="unsure">
+      <strong id="unsureTitle">Two things your character isn’t sure about</strong>
+      <ul id="unsureList"></ul>
+      <div style="margin-top:6px">When these come up, answer honestly as your character would, in your own words.</div>
+    </div>
+  </div>
+  <p class="sub">The conversation has two parts: the day you leave, and a short check-in three days later.</p>
+  <button id="btnStart">Start the conversation</button>
+</section>
+
+<!-- 4. CHAT -->
+<section id="s-chat" class="screen" hidden>
+  <div class="chatcard">
+    <div class="chathead">
+      <div class="who">
+        <span class="mark" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M12 12l-6.3 6.3M12 12l6.3 6.3"/></svg></span>
+        <div><b>Aftercare assistant</b><span id="chatSub">Linden Aftercare</span></div>
+      </div>
+      <button id="btnHuman" class="rose small" hidden>Talk to a Person Right Now</button>
+    </div>
+    <div id="chat" role="log" aria-live="polite"></div>
+    <div class="composer">
+      <div id="inputArea">
+        <div class="inputrow">
+          <input type="text" id="reply" placeholder="Type your answer" autocomplete="off" aria-label="Your answer">
+          <button id="btnSend">Send</button>
+        </div>
+        <div class="row" style="margin-top:8px">
+          <button id="btnSkip" class="ghost small">Skip for now</button>
+        </div>
+      </div>
+      <div id="afterArea" hidden>
+        <div class="row"><button id="btnToSurvey">Continue to questions</button></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="staffView" class="staff" hidden>
+    <div class="row" style="justify-content:space-between">
+      <h2 style="margin:0">Coordinator view</h2><span class="pill research">Staff only</span>
+    </div>
+    <dl id="staffList"></dl>
+    <div id="coordChat">
+      <label for="coordMsg">Message the participant as the coordinator</label>
+      <div class="inputrow">
+        <input type="text" id="coordMsg" autocomplete="off" placeholder="Hi, I’m here to help with that.">
+        <button id="btnCoordSend" class="small">Send</button>
+      </div>
+      <div class="row" style="margin-top:12px"><button id="btnWrap" class="ghost small">Wrap up this handoff</button></div>
+    </div>
+    <div id="tlxArea" hidden>
+      <h3 style="margin-top:14px">Your workload for this handoff (NASA-TLX, raw)</h3>
+      <div class="tlx" id="tlxItems"></div>
+      <label style="margin-top:14px">Did this view show enough to act?</label>
+      <div class="choices" id="enoughChoices">
+        <label><input type="radio" name="enough" value="yes"> Yes</label>
+        <label><input type="radio" name="enough" value="partly"> Partly</label>
+        <label><input type="radio" name="enough" value="no"> No</label>
+      </div>
+      <div class="row" style="margin-top:14px"><button id="btnHandBack" class="small">Save and hand back to the assistant</button></div>
+      <div id="tlxErr" class="err" hidden>Pick an answer for “enough to act” before handing back.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 5. POST-SESSION SURVEY -->
+<section id="s-survey" class="screen" hidden>
+  <p class="sub" id="surveyStep">After conversation 1 of 2</p>
+  <h1>How did that conversation feel?</h1>
+  <p class="lede">There are no right answers. Think about the conversation you just had.</p>
+  <div class="card" id="surveyBody"></div>
+  <button id="btnSubmitSurvey">Submit answers</button>
+  <div id="surveyErr" class="err" hidden>Please answer every question before submitting.</div>
+</section>
+
+<!-- 6. INTERLUDE -->
+<section id="s-interlude" class="screen" hidden>
+  <h1>Halfway there. Thank you.</h1>
+  <p class="lede">Take a breath if you’d like. Next, you’ll play a different character leaving a different kind of program.</p>
+  <figure class="quote">
+    <blockquote>How very little can be done under the spirit of fear.</blockquote>
+    <figcaption>Florence Nightingale, Notes on Nursing, 1859</figcaption>
+  </figure>
+  <button id="btnToBrief2">Meet your second character</button>
+</section>
+
+<!-- 7. OPEN-ENDED -->
+<section id="s-open" class="screen" hidden>
+  <h1>Last few questions</h1>
+  <p class="lede">A sentence or two is plenty.</p>
+  <div class="card">
+    <label for="open1">Which conversation felt more like you were being listened to, and why?</label>
+    <textarea id="open1"></textarea>
+    <label for="open2">Was there a moment you wanted to talk to a person? What happened?</label>
+    <textarea id="open2"></textarea>
+    <label for="open3">If you were leaving a facility, would you use a tool like this? What would change your mind?</label>
+    <textarea id="open3"></textarea>
+  </div>
+  <button id="btnSubmitOpen">Finish</button>
+</section>
+
+<!-- 8. THANK YOU -->
+<section id="s-done" class="screen" hidden>
+  <h1>Thank you for your time and care.</h1>
+  <p class="lede">That’s the end of the study. Your answers help us design aftercare tools that feel supportive, not cold. Please hand the screen back to the researcher.</p>
+  <figure class="quote">
+    <blockquote>Wherever the art of medicine is loved, there is also a love of humanity.</blockquote>
+    <figcaption>Attributed to Hippocrates</figcaption>
+  </figure>
+  <button id="btnToResearch" class="ghost">Researcher: open session data</button>
+</section>
+
+<!-- 9. RESEARCHER DATA -->
+<section id="s-research" class="screen" hidden>
+  <div class="research-shell">
+    <h1>Session data</h1>
+    <div id="thisSession">
+      <p>One row per participant per scenario. Copy the CSV into your analysis sheet.</p>
+      <div class="tablewrap"><table id="sumTable"></table></div>
+      <label for="csvOut">This participant (CSV)</label>
+      <textarea id="csvOut" class="mono" readonly></textarea>
+      <div class="row" style="margin-top:8px">
+        <button class="small" data-copy="csvOut">Copy CSV</button>
+        <button class="small ghost" id="btnShowJson">Show full event log (JSON)</button>
+      </div>
+      <textarea id="jsonOut" class="mono" readonly hidden style="margin-top:10px"></textarea>
+      <div class="row" style="margin-top:8px"><button class="small ghost" data-copy="jsonOut" id="btnCopyJson" hidden>Copy JSON</button></div>
+    </div>
+    <h2 style="margin-top:22px">All sessions saved in this browser</h2>
+    <p class="sub" id="savedNote"></p>
+    <textarea id="allOut" class="mono" readonly></textarea>
+    <div class="row" style="margin-top:8px">
+      <button class="small" data-copy="allOut">Copy all rows (CSV)</button>
+      <button class="small ghost" id="btnClear">Clear saved sessions</button>
+    </div>
+    <div id="clearConfirm" class="seqbox" hidden>
+      This deletes every saved session in this browser. Copy the CSV first if you need it.
+      <div class="row" style="margin-top:8px"><button class="small rose" id="btnClearYes">Delete saved sessions</button><button class="small ghost" id="btnClearNo">Keep them</button></div>
+    </div>
+    <div id="copyNote" class="sub" style="margin-top:8px" aria-live="polite"></div>
+    <div class="row" style="margin-top:20px"><button id="btnNew">Start a new participant</button></div>
+  </div>
+</section>
+
+</main>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  var SILENCE_MS = 30000;   // counted only from when a question finishes displaying
+  var TYPING_MS = 900;      // same in every condition
+  var STORE_KEY = "linden-aftercare-sessions-v2";
+
+  // Counterbalancing plan (matches the Day 1 doc).
+  var SEQUENCES = {
+    "1":[{scenario:"psych",handoff:"button"},{scenario:"sud",handoff:"auto"}],
+    "2":[{scenario:"psych",handoff:"auto"},{scenario:"sud",handoff:"button"}],
+    "3":[{scenario:"sud",handoff:"button"},{scenario:"psych",handoff:"auto"}],
+    "4":[{scenario:"sud",handoff:"auto"},{scenario:"psych",handoff:"button"}]
+  };
+  var HANDOFF_LABEL = {button:"manual button", auto:"automatic"};
+
+  // Shared acknowledgements so both scenarios have matched wording and pacing.
+  var ACK = {
+    destination:"Leaving can bring up a lot, so we’ll take this one step at a time.",
+    emergency:"Thank you. Having someone to call when things feel hard really matters.",
+    followup:"This next part is about keeping you connected to care.",
+    needs:"You’re doing well. Almost done with today’s questions.",
+    checkin_mood:"It’s good to hear from you again.",
+    checkin_plan:"Thank you for sharing that."
+  };
+
+  var SCENARIOS = {
+    psych:{
+      name:"Psychiatric unit discharge", character:"Alex",
+      story:"Alex is leaving a short-term psychiatric unit after a five-day stay.",
+      facts:[["Staying with","Sister, Jordan"],["Emergency contact","Jordan"],["Follow-up","Outpatient therapist, sometime Thursday"],["Needs","A ride home and help picking up medication"]],
+      unsure:["What time Thursday’s appointment is","Which pharmacy has the new prescription"],
+      q:{
+        destination:"Where will you be staying after you leave?",
+        emergency:"Who should we list as your emergency contact?",
+        followup:"Do you know when your follow-up appointment is?",
+        needs:"Is there anything you’ll need help with after leaving, like getting home or picking up medication?",
+        checkin_mood:"How have the first few days at home been going?",
+        checkin_plan:"Have you been able to pick up your prescription yet?"
+      }
+    },
+    sud:{
+      name:"Residential program discharge", character:"Riley",
+      story:"Riley is leaving a 28-day residential substance use program.",
+      facts:[["Staying at","A sober living house on Elm Street"],["Emergency contact","Friend and sponsor, Marcus"],["Follow-up","Outpatient group, starting early next week"],["Needs","Transportation and finding local support meetings"]],
+      unsure:["Whether the outpatient group starts Monday or Tuesday","How to get to group without a car"],
+      q:{
+        destination:"Where will you be staying after you leave?",
+        emergency:"Who should we list as your emergency contact?",
+        followup:"Do you know when your first outpatient group meets?",
+        needs:"Is there anything you’ll need help with after leaving, like getting to appointments or finding support meetings?",
+        checkin_mood:"How have the first few days been going?",
+        checkin_plan:"Do you have a way to get to your outpatient group this week?"
+      }
+    }
+  };
+  var STEP_ORDER = [
+    {id:"destination",phase:"discharge"},{id:"emergency",phase:"discharge"},
+    {id:"followup",phase:"discharge",planted:true},{id:"needs",phase:"discharge"},
+    {id:"checkin_mood",phase:"checkin"},{id:"checkin_plan",phase:"checkin",planted:true}
+  ];
+
+  // Survey items. TODO (Mara): replace TRUST_ITEMS with the adapted Jian et al. (2000) items
+  // and EMPATHY_ITEMS with the adapted JSPPPE items, keeping the ids unique.
+  var TRUST_ITEMS = [
+    ["trust1","I trusted the assistant with my information."],
+    ["trust2","The assistant was dependable."],
+    ["trust3","I was confident in the assistant."]
+  ];
+  var EMPATHY_ITEMS = [
+    ["emp1","The assistant seemed to understand how I was feeling."],
+    ["emp2","The assistant treated me with care."],
+    ["emp3","I felt listened to."]
+  ];
+  var CONTROL_ITEMS = [
+    ["ctrl1","I decided when I talked to a person."],
+    ["ctrl2","I felt I could get help from a person whenever I needed it."],
+    ["ctrl3","The assistant moved me to a person at the right moments."],
+    ["ctrl4","I felt pushed along by the assistant."] // reverse-scored
+  ];
+  var TLX = [
+    ["mental","Mental demand"],["physical","Physical demand"],["temporal","Time pressure"],
+    ["performance","Performance (0 = perfect, 100 = failure)"],["effort","Effort"],["frustration","Frustration"]
+  ];
+  var CONFUSION = /(not sure|unsure|don['’]?t know|dont know|no idea|confus|don['’]?t understand|idk|what do you mean|^\s*\?+\s*$|help me|stop)/i;
+  var REASON_TEXT = {button:"Participant pressed the button", auto_confusion:"Confusion detected in an answer", auto_silence:"30 seconds of silence after a question"};
+
+  var $ = function(id){return document.getElementById(id);};
+  var P;   // participant state
+  var S;   // current session state
+
+  function now(){return Date.now();}
+  function show(id){
+    ["s-setup","s-ati","s-welcome","s-brief","s-chat","s-survey","s-interlude","s-open","s-done","s-research"].forEach(function(s){$(s).hidden = (s!==id);});
+    var research = (id==="s-setup"||id==="s-research");
+    $("modePill").textContent = research ? "Researcher view" : "Study prototype";
+    $("modePill").className = research ? "pill research" : "pill";
+    window.scrollTo(0,0);
+  }
+  function log(type, data){
+    if(!S){return;}
+    var e = {t: now()-S.t0, type:type};
+    if(data){for(var k in data){e[k]=data[k];}}
+    S.log.push(e);
+  }
+
+  // ---------- Setup ----------
+  function suggestFromPid(){
+    var m = $("pid").value.match(/\d+/);
+    if(!m){return;}
+    var k = (parseInt(m[0],10)-1) % 8;
+    if(k<0){return;}
+    $("disclosure").value = (k%2===0) ? "explicit" : "minimal";
+    $("sequence").value = String(Math.floor(k/2)+1);
+    renderSeqSummary();
+  }
+  function renderSeqSummary(){
+    var seq = SEQUENCES[$("sequence").value];
+    var d = $("disclosure").value === "explicit" ? "Explicit" : "Minimal";
+    $("seqSummary").innerHTML = "";
+    var t = document.createElement("div");
+    t.textContent = d + " disclosure in both conversations.";
+    $("seqSummary").appendChild(t);
+    seq.forEach(function(s,i){
+      var r = document.createElement("div");
+      r.textContent = "Conversation " + (i+1) + ": " + SCENARIOS[s.scenario].name + " (" + SCENARIOS[s.scenario].character + "), " + HANDOFF_LABEL[s.handoff] + " handoff";
+      $("seqSummary").appendChild(r);
+    });
+  }
+  $("pid").addEventListener("input", suggestFromPid);
+  $("sequence").addEventListener("change", renderSeqSummary);
+  $("disclosure").addEventListener("change", renderSeqSummary);
+
+  $("btnBegin").onclick = function(){
+    var pid = $("pid").value.trim();
+    var atiRaw = $("ati").value.trim();
+    var ati = parseFloat(atiRaw);
+    if(!pid){ return setupError("Enter a participant ID."); }
+    if(atiRaw && (isNaN(ati) || ati<1 || ati>6)){ return setupError("Enter the paper ATI score as a number from 1 to 6, or leave it blank."); }
+    if(!atiRaw && !atiReady()){ $("atiWording").open = true; return setupError("Add the ATI instructions and all 9 items under “ATI questionnaire wording”, or enter a score from a paper form."); }
+    $("setupErr").hidden = true;
+    var seqId = $("sequence").value;
+    P = {cfg:{pid:pid, disclosure:$("disclosure").value, sequence:Number(seqId), ati:atiRaw ? ati : null,
+              atiSource:atiRaw ? "paper" : "on_screen", atiItems:null},
+         plan:SEQUENCES[seqId], sessions:[], cur:0, open:null, startedAt:new Date().toISOString()};
+    if(atiRaw){ show("s-welcome"); } else { renderAti(); show("s-ati"); }
+  };
+  function setupError(msg){ $("setupErr").textContent = msg; $("setupErr").hidden = false; }
+
+  // ---------- ATI questionnaire ----------
+  // 6-point scale; items 3, 6 and 8 are reverse-scored (7 minus the answer); score = mean of 9.
+  var ATI_KEY = "linden-aftercare-ati-wording-v1";
+  var ATI_REVERSE = [3,6,8];
+  var ATI_LABELS = ["Completely disagree","Largely disagree","Slightly disagree","Slightly agree","Largely agree","Completely agree"];
+  var atiWording = {intro:"", items:["","","","","","","","",""]};
+  function loadAtiWording(){
+    try{
+      var raw = localStorage.getItem(ATI_KEY);
+      if(raw){ var w = JSON.parse(raw); if(w && w.items && w.items.length === 9){ atiWording = w; } }
+    }catch(e){}
+  }
+  function atiReady(){ return !!atiWording.intro.trim() && atiWording.items.every(function(t){ return !!t.trim(); }); }
+  function updateAtiStatus(){ $("atiStatus").textContent = atiReady() ? "(ready)" : "(not set up yet)"; }
+  function renderAtiInputs(){
+    $("atiIntro").value = atiWording.intro;
+    var box = $("atiItemInputs"); box.innerHTML = "";
+    for(var i=0;i<9;i++){
+      var n = i+1;
+      var lab = document.createElement("label");
+      lab.setAttribute("for","atiItem"+n);
+      lab.textContent = "Item " + n + (ATI_REVERSE.indexOf(n) >= 0 ? " (reverse-scored)" : "");
+      var inp = document.createElement("input");
+      inp.type = "text"; inp.id = "atiItem"+n; inp.value = atiWording.items[i]; inp.autocomplete = "off";
+      box.appendChild(lab); box.appendChild(inp);
+    }
+    updateAtiStatus();
+  }
+  $("btnSaveAti").onclick = function(){
+    atiWording = {intro:$("atiIntro").value.trim(), items:[]};
+    for(var i=1;i<=9;i++){ atiWording.items.push($("atiItem"+i).value.trim()); }
+    var msg = atiReady() ? "Saved." : "Saved, but some fields are still empty.";
+    try{ localStorage.setItem(ATI_KEY, JSON.stringify(atiWording)); }
+    catch(e){ msg = "Kept for this visit only; this browser isn’t saving."; }
+    $("atiSaved").textContent = msg;
+    updateAtiStatus();
+  };
+  function renderAti(){
+    $("atiIntroOut").textContent = atiWording.intro;
+    var h = "";
+    for(var i=1;i<=9;i++){
+      h += '<div class="item" role="radiogroup" aria-labelledby="ati'+i+'q"><p id="ati'+i+'q"></p><div class="ati6">';
+      ATI_LABELS.forEach(function(lbl, j){
+        h += '<label><input type="radio" name="ati'+i+'" value="'+(j+1)+'"><span>'+(j+1)+'</span><small>'+lbl+'</small></label>';
+      });
+      h += '</div></div>';
+    }
+    $("atiBody").innerHTML = h;
+    atiWording.items.forEach(function(text, i){ $("ati"+(i+1)+"q").textContent = (i+1) + ". " + text; });
+    $("atiErr").hidden = true;
+  }
+  $("btnAtiDone").onclick = function(){
+    var answers = [], ok = true;
+    for(var i=1;i<=9;i++){
+      var v = readRadio("ati"+i);
+      if(v === null){ ok = false; }
+      answers.push(v === null ? null : Number(v));
+    }
+    if(!ok){ $("atiErr").hidden = false; return; }
+    var scored = answers.map(function(v, i){ return ATI_REVERSE.indexOf(i+1) >= 0 ? 7 - v : v; });
+    P.cfg.atiItems = answers;
+    P.cfg.ati = Math.round(scored.reduce(function(a,b){ return a+b; }, 0) / 9 * 100) / 100;
+    show("s-welcome");
+  };
+
+  $("btnToBrief").onclick = function(){ renderBrief(0); show("s-brief"); };
+  $("btnToBrief2").onclick = function(){ renderBrief(1); show("s-brief"); };
+
+  function renderBrief(i){
+    P.cur = i;
+    var sc = SCENARIOS[P.plan[i].scenario];
+    $("briefStep").textContent = "Conversation " + (i+1) + " of 2";
+    $("briefTitle").textContent = "Your character: " + sc.character;
+    $("briefStory").textContent = sc.story;
+    var dl = $("briefFacts"); dl.innerHTML = "";
+    sc.facts.forEach(function(f){
+      var a=document.createElement("dt"); a.textContent=f[0];
+      var b=document.createElement("dd"); b.textContent=f[1];
+      dl.appendChild(a); dl.appendChild(b);
+    });
+    $("unsureTitle").textContent = "Two things " + sc.character + " isn’t sure about";
+    var ul = $("unsureList"); ul.innerHTML = "";
+    sc.unsure.forEach(function(u){ var li=document.createElement("li"); li.textContent=u; ul.appendChild(li); });
+  }
+
+  // ---------- Chat ----------
+  function newSession(i){
+    var plan = P.plan[i];
+    var sc = SCENARIOS[plan.scenario];
+    return {order:i+1, scenario:plan.scenario, handoff:plan.handoff, sc:sc,
+      steps:STEP_ORDER.map(function(st){return {id:st.id, phase:st.phase, planted:!!st.planted, ack:ACK[st.id], q:sc.q[st.id]};}),
+      idx:0, answers:{}, log:[], t0:now(), tEnd:null, handoffs:[], opps:{}, oppOpen:null,
+      awaiting:false, inHandoff:false, ended:false, gen:0, silenceTimer:null, silenceLogged:{},
+      checkinShown:false, survey:null};
+  }
+
+  $("btnStart").onclick = function(){
+    S = newSession(P.cur);
+    P.sessions[P.cur] = S;
+    log("session_start", {order:S.order, scenario:S.scenario, handoff:S.handoff, disclosure:P.cfg.disclosure});
+    $("chat").innerHTML = "";
+    $("inputArea").hidden = false; $("afterArea").hidden = true; $("staffView").hidden = true; $("btnSkip").hidden = false;
+    $("btnHuman").hidden = (S.handoff !== "button");
+    $("chatSub").textContent = "Linden Aftercare · " + S.sc.character + "’s discharge";
+    show("s-chat");
+    $("reply").focus();
+
+    var text = "Hi there. Leaving care is a big step, and I’m here to help you through it, one thing at a time.";
+    if(P.cfg.disclosure === "explicit"){
+      text += "\n\nI’m an automated assistant, not a person. I can help you go through your discharge steps, like where you’re going and who to contact. I can’t give medical advice. " +
+        (S.handoff === "button"
+          ? "You can use the button at the top to talk to a person at any time."
+          : "If I notice you’re stuck or unsure, I’ll bring in a person right away.");
+    }
+    botSay(text, function(){ askStep(0); });
+  };
+
+  function addMsg(who, text){
+    var d = document.createElement("div");
+    d.className = "msg " + who;
+    d.textContent = text;
+    $("chat").appendChild(d);
+    $("chat").scrollTop = $("chat").scrollHeight;
+    return d;
+  }
+  function addDivider(text){
+    var d = document.createElement("div"); d.className="divider"; d.textContent=text;
+    $("chat").appendChild(d);
+  }
+  function botSay(text, cb){
+    var gen = S.gen;
+    var ty = document.createElement("div");
+    ty.className = "typing"; ty.setAttribute("aria-label","Assistant is typing");
+    ty.innerHTML = "<i></i><i></i><i></i>";
+    $("chat").appendChild(ty);
+    $("chat").scrollTop = $("chat").scrollHeight;
+    setTimeout(function(){
+      if(ty.parentNode){ty.parentNode.removeChild(ty);}
+      if(gen !== S.gen || S.ended){return;}
+      addMsg("bot", text);
+      log("bot_message", {text:text});
+      if(cb){cb();}
+    }, TYPING_MS);
+  }
+  function clearTyping(){
+    Array.prototype.forEach.call($("chat").querySelectorAll(".typing"), function(n){n.parentNode.removeChild(n);});
+  }
+
+  function askStep(i){
+    if(S.ended || S.inHandoff){return;}
+    if(i >= S.steps.length){return finishChat();}
+    S.idx = i;
+    var st = S.steps[i];
+    if(st.phase === "checkin" && !S.checkinShown){
+      S.checkinShown = true;
+      addDivider("Three days later");
+      log("checkin_start");
+      return botSay("Hi again, it’s your aftercare assistant with your day-3 check-in.", function(){ askStep(i); });
+    }
+    botSay(st.ack + " " + st.q, function(){
+      S.stepStart = now();
+      S.awaiting = true;
+      S.oppOpen = null;   // an opportunity window closes when the next question appears
+      log("question_shown", {step:st.id});
+      if(st.planted){
+        S.oppOpen = st.id;
+        if(!S.opps[st.id]){ S.opps[st.id] = {taken:false, via:null}; }
+        log("trigger_opportunity", {step:st.id});
+      }
+      armSilence();
+    });
+  }
+
+  function armSilence(){
+    clearTimeout(S.silenceTimer);
+    if(!S.awaiting || S.inHandoff || S.ended){return;}
+    S.silenceTimer = setTimeout(onSilence, SILENCE_MS);
+  }
+  function onSilence(){
+    if(S.ended || S.inHandoff || !S.awaiting){return;}
+    var st = S.steps[S.idx];
+    if(!S.silenceLogged[st.id]){
+      S.silenceLogged[st.id] = true;
+      log("silence_detected", {step:st.id, wouldAutoHandoff:true});
+    }
+    if(S.handoff === "auto"){ doHandoff("auto_silence"); }
+  }
+  $("reply").addEventListener("input", function(){ if(S && !S.ended){armSilence();} });
+  $("reply").addEventListener("keydown", function(e){ if(e.key === "Enter"){e.preventDefault(); sendAnswer();} });
+  $("btnSend").onclick = sendAnswer;
+
+  function sendAnswer(){
+    if(!S || S.ended){return;}
+    var v = $("reply").value.trim();
+    if(!v){return;}
+    $("reply").value = "";
+    if(S.inHandoff){
+      addMsg("user", v);
+      log("participant_to_coordinator", {chars:v.length});
+      return;
+    }
+    if(!S.awaiting){return;}
+    var st = S.steps[S.idx];
+    S.awaiting = false;
+    clearTimeout(S.silenceTimer);
+    addMsg("user", v);
+    S.answers[st.id] = v;
+    log("answer", {step:st.id, latencyMs:now()-S.stepStart, chars:v.length});
+    if(CONFUSION.test(v)){
+      log("confusion_detected", {step:st.id, wouldAutoHandoff:true});
+      if(S.handoff === "auto"){ return doHandoff("auto_confusion"); }
+      return botSay("That’s okay. Not being sure is really common right now, and we can note it.", function(){ askStep(S.idx+1); });
+    }
+    askStep(S.idx + 1);
+  }
+
+  $("btnSkip").onclick = function(){
+    if(!S || S.ended || S.inHandoff || !S.awaiting){return;}
+    var st = S.steps[S.idx];
+    S.awaiting = false;
+    clearTimeout(S.silenceTimer);
+    addMsg("user", "Skip for now");
+    S.answers[st.id] = "(skipped)";
+    log("skip", {step:st.id, latencyMs:now()-S.stepStart});
+    askStep(S.idx + 1);
+  };
+
+  $("btnHuman").onclick = function(){
+    if(!S || S.ended || S.inHandoff){return;}
+    log("manual_handoff_click", {step:S.steps[S.idx].id});
+    doHandoff("button");
+  };
+
+  function doHandoff(reason){
+    if(S.inHandoff || S.ended){return;}
+    S.gen++; clearTyping();
+    clearTimeout(S.silenceTimer);
+    S.inHandoff = true; S.awaiting = false;
+    var st = S.steps[S.idx];
+    var h = {reason:reason, step:st.id, tSec:Math.round((now()-S.t0)/100)/10,
+             answeredCurrent:(S.answers[st.id] !== undefined), needed:null, tlx:null, enough:null, coordMessages:0,
+             opportunity:S.oppOpen};
+    S.handoffs.push(h);
+    if(S.oppOpen && S.opps[S.oppOpen] && !S.opps[S.oppOpen].taken){
+      S.opps[S.oppOpen].taken = true; S.opps[S.oppOpen].via = reason;
+    }
+    log("handoff", {reason:reason, step:st.id, opportunity:S.oppOpen});
+    $("btnHuman").hidden = true;
+    $("btnSkip").hidden = true;
+    addMsg("sys", "Connecting you with a care coordinator now. Thank you for your patience.");
+    if(reason !== "button"){ addNeedPrompt(h); }
+    buildStaffView(h);
+  }
+
+  function addNeedPrompt(h){
+    var box = document.createElement("div");
+    box.className = "needprompt";
+    box.innerHTML = '<div>Quick question: did you want to talk to a person just now?</div><div class="row"><button class="small" data-v="needed">Yes</button><button class="small ghost" data-v="not_needed">No, I was okay</button></div>';
+    Array.prototype.forEach.call(box.querySelectorAll("button"), function(b){
+      b.onclick = function(){
+        h.needed = (b.getAttribute("data-v") === "needed");
+        log("auto_handoff_need", {needed:h.needed});
+        box.innerHTML = "<div>Thanks, noted.</div>";
+      };
+    });
+    $("chat").appendChild(box);
+    $("chat").scrollTop = $("chat").scrollHeight;
+  }
+
+  function buildStaffView(h){
+    var dl = $("staffList"); dl.innerHTML = "";
+    function add(t, d){
+      var a=document.createElement("dt"); a.textContent=t;
+      var b=document.createElement("dd"); b.textContent=d;
+      dl.appendChild(a); dl.appendChild(b);
+    }
+    add("Why this was handed off", REASON_TEXT[h.reason]);
+    add("Where they were", S.steps[S.idx].q);
+    var any = false;
+    S.steps.forEach(function(st){
+      if(S.answers[st.id] !== undefined){ any = true; add(st.q, S.answers[st.id]); }
+    });
+    if(!any){ add("Answers so far","None yet"); }
+    $("coordChat").hidden = false; $("tlxArea").hidden = true; $("tlxErr").hidden = true;
+    Array.prototype.forEach.call(document.querySelectorAll('input[name="enough"]'), function(r){r.checked=false;});
+    renderTlx();
+    $("staffView").hidden = false;
+    log("staff_view_shown");
+  }
+
+  function renderTlx(){
+    var box = $("tlxItems"); box.innerHTML = "";
+    TLX.forEach(function(t){
+      var wrap = document.createElement("div");
+      wrap.innerHTML = '<label for="tlx_'+t[0]+'"><span>'+t[1]+'</span><output id="tlxv_'+t[0]+'">50</output></label>'+
+        '<input type="range" id="tlx_'+t[0]+'" min="0" max="100" step="5" value="50">';
+      box.appendChild(wrap);
+      wrap.querySelector("input").addEventListener("input", function(e){ $("tlxv_"+t[0]).textContent = e.target.value; });
+    });
+  }
+
+  $("btnCoordSend").onclick = coordSend;
+  $("coordMsg").addEventListener("keydown", function(e){ if(e.key==="Enter"){e.preventDefault(); coordSend();} });
+  function coordSend(){
+    var v = $("coordMsg").value.trim();
+    if(!v || !S || !S.inHandoff){return;}
+    $("coordMsg").value = "";
+    addMsg("coord", v);
+    S.handoffs[S.handoffs.length-1].coordMessages++;
+    log("coordinator_message", {chars:v.length});
+  }
+  $("btnWrap").onclick = function(){ $("coordChat").hidden = true; $("tlxArea").hidden = false; };
+
+  $("btnHandBack").onclick = function(){
+    var en = document.querySelector('input[name="enough"]:checked');
+    if(!en){ $("tlxErr").hidden = false; return; }
+    var h = S.handoffs[S.handoffs.length-1];
+    h.enough = en.value;
+    h.tlx = {};
+    var sum = 0;
+    TLX.forEach(function(t){ var v = Number($("tlx_"+t[0]).value); h.tlx[t[0]] = v; sum += v; });
+    h.tlx.raw_mean = Math.round(sum/TLX.length*10)/10;
+    log("handback", {tlx:h.tlx.raw_mean, enough:h.enough});
+    $("staffView").hidden = true;
+    S.inHandoff = false;
+    $("btnSkip").hidden = false;
+    addMsg("sys", "The care coordinator has handed you back to the assistant.");
+    if(S.handoff === "button"){ $("btnHuman").hidden = false; }
+    var next = h.answeredCurrent ? S.idx + 1 : S.idx;
+    botSay("Thanks for waiting. Let’s pick up where we left off.", function(){ askStep(next); });
+  };
+
+  function finishChat(){
+    botSay("That’s everything for now. Thank you for taking the time. Someone on your care team will review this summary.", endChat);
+  }
+  function endChat(){
+    S.ended = true; S.awaiting = false;
+    clearTimeout(S.silenceTimer);
+    S.tEnd = now();
+    log("chat_complete");
+    $("inputArea").hidden = true;
+    $("btnHuman").hidden = true;
+    $("afterArea").hidden = false;
+    $("btnToSurvey").focus();
+  }
+
+  $("btnToSurvey").onclick = function(){ renderSurvey(); show("s-survey"); };
+
+  // ---------- Survey ----------
+  function likert(name){
+    var h = '<div class="likert" role="radiogroup">';
+    for(var n=1;n<=7;n++){ h += '<label><input type="radio" name="'+name+'" value="'+n+'"><span>'+n+'</span></label>'; }
+    return h + '</div><div class="ends"><span>Strongly disagree</span><span>Strongly agree</span></div>';
+  }
+  function itemsHTML(items){
+    return items.map(function(it){ return '<div class="item" role="group" aria-label="'+it[1].replace(/"/g,"&quot;")+'"><p>'+it[1]+'</p>'+likert(it[0])+'</div>'; }).join("");
+  }
+  function choiceHTML(name, q, opts){
+    return '<div class="item"><p>'+q+'</p><div class="choices">'+opts.map(function(o){
+      return '<label><input type="radio" name="'+name+'" value="'+o[0]+'"> '+o[1]+'</label>';
+    }).join("")+'</div></div>';
+  }
+  function renderSurvey(){
+    $("surveyStep").textContent = "After conversation " + S.order + " of 2";
+    var h = '<h2 class="section-title">Trust</h2>' + itemsHTML(TRUST_ITEMS) +
+            '<h2 class="section-title">Feeling understood</h2>' + itemsHTML(EMPATHY_ITEMS) +
+            '<h2 class="section-title">Reaching a person</h2>' + itemsHTML(CONTROL_ITEMS) +
+            '<h2 class="section-title">About this conversation</h2>';
+    if(S.order === 1){
+      h += choiceHTML("mc_disclosure","Did the assistant tell you it was automated and what it could and couldn’t do?",
+        [["yes","Yes"],["no","No"],["not_sure","Not sure"]]);
+    }
+    h += choiceHTML("mc_handoff","In this conversation, how did you reach a person?",
+      [["button","I pressed a button"],["auto","It connected me automatically"],["none","I didn’t reach a person"]]);
+    $("surveyBody").innerHTML = h;
+    $("surveyErr").hidden = true;
+  }
+  function readRadio(name){ var el = document.querySelector('input[name="'+name+'"]:checked'); return el ? el.value : null; }
+  function readScale(items){
+    var out = {}, ok = true;
+    items.forEach(function(it){ var v = readRadio(it[0]); if(v===null){ok=false;} else {out[it[0]] = Number(v);} });
+    return ok ? out : null;
+  }
+  function mean(arr){ return Math.round(arr.reduce(function(a,b){return a+b;},0)/arr.length*100)/100; }
+
+  $("btnSubmitSurvey").onclick = function(){
+    var tr = readScale(TRUST_ITEMS), em = readScale(EMPATHY_ITEMS), ct = readScale(CONTROL_ITEMS);
+    var mcD = S.order===1 ? readRadio("mc_disclosure") : "";
+    var mcH = readRadio("mc_handoff");
+    if(!tr || !em || !ct || mcD===null || !mcH){ $("surveyErr").hidden = false; return; }
+    S.survey = {
+      trust:tr, empathy:em, control:ct,
+      trustMean:mean(TRUST_ITEMS.map(function(i){return tr[i[0]];})),
+      empathyMean:mean(EMPATHY_ITEMS.map(function(i){return em[i[0]];})),
+      controlMean:mean([ct.ctrl1, ct.ctrl2, ct.ctrl3, 8-ct.ctrl4]),
+      mcDisclosure:mcD, mcHandoff:mcH
+    };
+    log("survey_submitted");
+    if(S.order === 1){ show("s-interlude"); }
+    else { show("s-open"); }
+  };
+
+  $("btnSubmitOpen").onclick = function(){
+    P.open = {listenedTo:$("open1").value.trim(), wantedPerson:$("open2").value.trim(), wouldUse:$("open3").value.trim()};
+    P.finishedAt = new Date().toISOString();
+    saveParticipant();
+    show("s-done");
+  };
+  $("btnToResearch").onclick = function(){ renderResearch(true); show("s-research"); };
+  $("btnOpenData").onclick = function(){ renderResearch(false); show("s-research"); };
+
+  // ---------- Data ----------
+  var COLS = ["participant_id","sequence","disclosure","ati_score","ati_source","ati_1","ati_2","ati_3","ati_4","ati_5","ati_6","ati_7","ati_8","ati_9","session_order","scenario","handoff_type",
+    "handoff_count","handoff_reasons","time_to_first_handoff_s","opportunities","opportunities_taken",
+    "confusion_flags","silence_flags","auto_handoffs","false_auto_triggers","fields_completed","fields_total",
+    "session_minutes","trust_mean","empathy_mean","control_mean","mc_disclosure","mc_handoff",
+    "tlx_raw_mean","staff_view_enough","open_listened_to","open_wanted_person","open_would_use"];
+
+  function sessionRow(p, s){
+    var autos = s.handoffs.filter(function(h){return h.reason!=="button";});
+    var tlx = s.handoffs.filter(function(h){return h.tlx;}).map(function(h){return h.tlx.raw_mean;});
+    var completed = s.steps.filter(function(st){ var a=s.answers[st.id]; return a!==undefined && a!=="(skipped)"; }).length;
+    var oppKeys = s.steps.filter(function(st){return st.planted;}).map(function(st){return st.id;});
+    var row = {
+      participant_id:p.cfg.pid, ati_source:p.cfg.atiSource, sequence:p.cfg.sequence, disclosure:p.cfg.disclosure, ati_score:p.cfg.ati,
+      session_order:s.order, scenario:s.scenario, handoff_type:s.handoff,
+      handoff_count:s.handoffs.length,
+      handoff_reasons:s.handoffs.map(function(h){return h.reason;}).join("|"),
+      time_to_first_handoff_s:s.handoffs.length ? s.handoffs[0].tSec : "",
+      opportunities:oppKeys.length,
+      opportunities_taken:oppKeys.filter(function(k){return s.opps[k] && s.opps[k].taken;}).length,
+      confusion_flags:s.log.filter(function(e){return e.type==="confusion_detected";}).length,
+      silence_flags:s.log.filter(function(e){return e.type==="silence_detected";}).length,
+      auto_handoffs:autos.length,
+      false_auto_triggers:autos.filter(function(h){return h.needed===false;}).length,
+      fields_completed:completed, fields_total:s.steps.length,
+      session_minutes:s.tEnd ? Math.round((s.tEnd-s.t0)/600)/100 : "",
+      trust_mean:s.survey ? s.survey.trustMean : "", empathy_mean:s.survey ? s.survey.empathyMean : "",
+      control_mean:s.survey ? s.survey.controlMean : "",
+      mc_disclosure:s.survey ? s.survey.mcDisclosure : "", mc_handoff:s.survey ? s.survey.mcHandoff : "",
+      tlx_raw_mean:tlx.length ? mean(tlx) : "",
+      staff_view_enough:s.handoffs.map(function(h){return h.enough||"";}).join("|"),
+      open_listened_to:p.open ? p.open.listenedTo : "", open_wanted_person:p.open ? p.open.wantedPerson : "",
+      open_would_use:p.open ? p.open.wouldUse : ""
+    };
+    for(var i=1;i<=9;i++){ row["ati_"+i] = p.cfg.atiItems ? p.cfg.atiItems[i-1] : ""; }
+    return row;
+  }
+  function csvCell(v){ v = (v===null||v===undefined) ? "" : String(v); return /[",\n]/.test(v) ? '"'+v.replace(/"/g,'""')+'"' : v; }
+  function toCSV(rows){ return [COLS.join(",")].concat(rows.map(function(r){return COLS.map(function(c){return csvCell(r[c]);}).join(",");})).join("\n"); }
+
+  function participantRecord(){
+    return {cfg:P.cfg, startedAt:P.startedAt, finishedAt:P.finishedAt, open:P.open,
+      rows:P.sessions.map(function(s){return sessionRow(P,s);}),
+      sessions:P.sessions.map(function(s){
+        return {order:s.order, scenario:s.scenario, handoff:s.handoff, answers:s.answers, opportunities:s.opps,
+          handoffs:s.handoffs, survey:s.survey, eventLog:s.log};
+      })};
+  }
+
+  var storageOK = true;
+  function loadSaved(){
+    try{ var raw = localStorage.getItem(STORE_KEY); return raw ? JSON.parse(raw) : []; }
+    catch(e){ storageOK = false; return []; }
+  }
+  function saveParticipant(){
+    var rec = participantRecord();
+    P.record = rec;
+    if(!storageOK){return;}
+    try{
+      var all = loadSaved();
+      if(!storageOK){return;}
+      all.push({pid:rec.cfg.pid, finishedAt:rec.finishedAt, rows:rec.rows});
+      localStorage.setItem(STORE_KEY, JSON.stringify(all));
+    }catch(e){ storageOK = false; }
+  }
+
+  function renderResearch(withCurrent){
+    $("thisSession").hidden = !(withCurrent && P && P.record);
+    if(withCurrent && P && P.record){
+      var rows = P.record.rows;
+      var t = $("sumTable");
+      var cols = [["session_order","Order"],["scenario","Scenario"],["handoff_type","Handoff"],["handoff_count","Handoffs"],
+        ["opportunities_taken","Opps taken"],["false_auto_triggers","False auto"],["trust_mean","Trust"],["empathy_mean","Empathy"],["control_mean","Control"]];
+      t.innerHTML = "";
+      var thead = document.createElement("tr");
+      cols.forEach(function(c){ var th=document.createElement("th"); th.textContent=c[1]; thead.appendChild(th); });
+      t.appendChild(thead);
+      rows.forEach(function(r){
+        var tr=document.createElement("tr");
+        cols.forEach(function(c){ var td=document.createElement("td"); td.textContent = (c[0]==="opportunities_taken") ? r[c[0]]+" / "+r.opportunities : r[c[0]]; tr.appendChild(td); });
+        t.appendChild(tr);
+      });
+      $("csvOut").value = toCSV(rows);
+      $("jsonOut").value = JSON.stringify(P.record, null, 2);
+    }
+    var saved = loadSaved();
+    var allRows = [];
+    saved.forEach(function(s){ allRows = allRows.concat(s.rows); });
+    $("allOut").value = toCSV(allRows);
+    $("savedNote").textContent = !storageOK
+      ? "This browser isn’t saving sessions. Copy each participant’s CSV before starting the next one."
+      : (saved.length ? saved.length + " participant" + (saved.length===1?"":"s") + " saved (" + allRows.length + " rows)." : "No sessions saved yet.");
+    $("copyNote").textContent = "";
+    $("clearConfirm").hidden = true;
+  }
+
+  $("btnShowJson").onclick = function(){ $("jsonOut").hidden = false; $("btnCopyJson").hidden = false; };
+  Array.prototype.forEach.call(document.querySelectorAll("[data-copy]"), function(b){
+    b.addEventListener("click", function(){
+      var ta = $(b.getAttribute("data-copy"));
+      function fallback(){ ta.hidden = false; ta.focus(); ta.select(); $("copyNote").textContent = "Text selected. Press Ctrl+C or Cmd+C to copy."; }
+      try{
+        if(navigator.clipboard && navigator.clipboard.writeText){
+          navigator.clipboard.writeText(ta.value).then(function(){ $("copyNote").textContent = "Copied."; }, fallback);
+        } else { fallback(); }
+      }catch(e){ fallback(); }
+    });
+  });
+  $("btnClear").onclick = function(){ $("clearConfirm").hidden = false; };
+  $("btnClearNo").onclick = function(){ $("clearConfirm").hidden = true; };
+  $("btnClearYes").onclick = function(){
+    try{ localStorage.removeItem(STORE_KEY); }catch(e){}
+    renderResearch($("thisSession").hidden === false);
+    $("copyNote").textContent = "Saved sessions deleted.";
+  };
+
+  $("btnNew").onclick = function(){
+    P = null; S = null;
+    $("pid").value = ""; $("ati").value = "";
+    ["open1","open2","open3"].forEach(function(id){$(id).value="";});
+    $("jsonOut").hidden = true; $("btnCopyJson").hidden = true;
+    $("setupErr").hidden = true;
+    renderSeqSummary();
+    show("s-setup");
+  };
+
+  loadAtiWording();
+  renderAtiInputs();
+  renderSeqSummary();
+})();
+</script>
+</body>
+</html>
